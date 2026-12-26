@@ -1,0 +1,81 @@
+% Options for packages loaded elsewhere
+\PassOptionsToPackage{unicode}{hyperref}
+\PassOptionsToPackage{hyphens}{url}
+\documentclass[
+]{article}
+\usepackage{xcolor}
+\usepackage{amsmath,amssymb}
+\setcounter{secnumdepth}{-\maxdimen} % remove section numbering
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[T1]{fontenc}
+  \usepackage[utf8]{inputenc}
+  \usepackage{textcomp} % provide euro and other symbols
+\else % if luatex or xetex
+  \usepackage{unicode-math} % this also loads fontspec
+  \defaultfontfeatures{Scale=MatchLowercase}
+  \defaultfontfeatures[\rmfamily]{Ligatures=TeX,Scale=1}
+\fi
+\usepackage{lmodern}
+\ifPDFTeX\else
+  % xetex/luatex font selection
+\fi
+% Use upquote if available, for straight quotes in verbatim environments
+\IfFileExists{upquote.sty}{\usepackage{upquote}}{}
+\IfFileExists{microtype.sty}{% use microtype if available
+  \usepackage[]{microtype}
+  \UseMicrotypeSet[protrusion]{basicmath} % disable protrusion for tt fonts
+}{}
+\makeatletter
+\@ifundefined{KOMAClassName}{% if non-KOMA class
+  \IfFileExists{parskip.sty}{%
+    \usepackage{parskip}
+  }{% else
+    \setlength{\parindent}{0pt}
+    \setlength{\parskip}{6pt plus 2pt minus 1pt}}
+}{% if KOMA class
+  \KOMAoptions{parskip=half}}
+\makeatother
+\setlength{\emergencystretch}{3em} % prevent overfull lines
+\providecommand{\tightlist}{%
+  \setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
+\usepackage{bookmark}
+\IfFileExists{xurl.sty}{\usepackage{xurl}}{} % add URL line breaks if available
+\urlstyle{same}
+% fallback for those not using the hyperref driver hyperxmp:
+\makeatletter
+\@ifundefined{xmpquote}{\newcommand{\xmpquote}[1]{#1}}{}
+\makeatother
+\hypersetup{
+  hidelinks,
+  pdfcreator={LaTeX via pandoc}}
+
+\author{}
+\date{}
+
+\begin{document}
+
+\section{doc\_ReposTool: documentation repository}\label{doc_repostool-documentation-repository}
+
+SPLIT LAYOUT. The original single repository (repos\_tool) was split into three independent sibling repositories
+without history. Old path -\textgreater{} new location:
+
+\begin{itemize}
+\tightlist
+\item
+  repos.py -\textgreater{} src\_ReposTool/repos.py
+\item
+  LEEME.tex, repos.json -\textgreater{} doc\_ReposTool/ (this repository, same relative paths).
+  repos.json is the USER\textquotesingle S MANIFEST (data, not code): repos.py takes it as an argument (\texttt{plan\ repos.json}, \texttt{apply\ repos.json})
+  and only uses the name "repos.json" as the default OUTPUT of \texttt{export}. So it is not needed by the program and lives here.
+  Run the program from this folder, or pass the path: python3 ../src\_ReposTool/repos.py plan repos.json
+\item
+  probar\_repos.py -\textgreater{} test\_ReposTool/probar\_repos.py (ctest test "probar\_repos")
+\end{itemize}
+
+Rules: always use \texttt{git\_wrapper} instead of plain \texttt{git}; documentation is written in .tex files.
+Never put a token in this repository (it is read from GITHUB\_TOKEN or \textasciitilde/.config/minervarr/github\_token).
+
+Refactor 2026-12-26: src\_ReposTool/ESSENCE.tex states that the whole program (repos.py) is the essential part (a developer front end with no separable reusable core); the C++ port proposal is recorded there and in doc\_Minervarr/ROADMAP.tex. AGENTS.md should be converted to .tex later (rule: documentation is .tex).
+
+\end{document}
