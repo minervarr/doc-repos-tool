@@ -1,0 +1,37 @@
+\documentclass[a4paper,11pt]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish]{babel}
+\newcommand{\code}[1]{\texttt{#1}}
+\title{ReposTool: port de Python a C++ (2026-12-26)}
+\author{}
+\date{}
+\begin{document}
+\maketitle
+
+\section{Qu\'e se hizo}
+\code{repos.py} (310 l\'ineas) se reescribi\'o en C++20 en \code{src\_ReposTool} (dependencia \'unica: libcurl, \code{find\_package(CURL)}). El original se movi\'o a \code{test\_ReposTool/reference\_python/repos.py} sin cambios (su historia sigue en el git de \code{src\_ReposTool}) y es el or\'aculo: define el comportamiento correcto. El JSON propio se adapt\'o de \code{src\_ClangdReady}; el escritor reproduce el formato de \code{json.dumps} de Python (separadores, \code{ensure\_ascii}, \code{indent}) para que el cuerpo de las peticiones sea id\'entico byte a byte.
+
+\section{Pruebas (ctest en test\_ReposTool)}
+Ninguna toca la API real de GitHub ni un token real: \code{GITHUB\_API} apunta siempre a un servidor falso en 127.0.0.1 (\code{fakegithub.py}) o a un puerto cerrado, y \code{HOME} es una carpeta temporal.
+\begin{itemize}
+\item \code{unit\_tests}: 17 pruebas C++ (JSON, validaci\'on del manifiesto, plan, las reglas de seguridad, token y modo del archivo, HTTP sin red).
+\item \code{conformance\_cpp} y \code{conformance\_python\_reference}: la misma bater\'ia caja negra \code{probar\_repos.py} (27 comprobaciones: las 26 originales m\'as ``solo GET, POST y PATCH llegan al servidor'') contra cada implementaci\'on.
+\item \code{differential\_python\_vs\_cpp}: 45 escenarios en que ambas implementaciones deben coincidir en c\'odigo de salida, stdout, stderr, cada petici\'on HTTP (m\'etodo, ruta, cabeceras, cuerpo exacto), estado final del servidor y archivos escritos (paginaci\'on, organizaciones, l\'imite de tasa, errores 4xx/5xx, Unicode, manifiestos inv\'alidos, token en archivo, etc.).
+\item \code{hardening\_cpp}: 10 comprobaciones de las diferencias deliberadas (abajo).
+\end{itemize}
+Las cuatro reglas de seguridad quedan cubiertas: nunca borra (no hay c\'odigo de borrado, solo GET/POST/PATCH llegan al servidor, un \code{"delete": true} en el manifiesto no hace nada, lo que no est\'a en la lista no se toca); dry run por defecto y \code{apply} exige \code{--yes}; hacer algo p\'ublico exige \code{--allow-public}; el token nunca se imprime (tambi\'en cuando el servidor lo devuelve dentro de un mensaje de error).
+
+\section{Diferencias deliberadas respecto al or\'aculo}
+\begin{enumerate}
+\item No sigue redirecciones HTTP (el token no debe viajar a otro servidor); una 3xx es un error.
+\item Un token con caracteres de control (salto de l\'inea dentro) se rechaza (evita inyecci\'on de cabeceras).
+\item \code{export --owner} se valida con el mismo patr\'on que los nombres (Python lo pon\'ia sin validar en la URL). El patr\'on de nombres es estricto: Python aceptaba por error un nombre terminado en salto de l\'inea (\code{\$} de \code{re}).
+\item Manifiesto sin \code{repos}, que no sea un objeto, ilegible o JSON inv\'alido, o respuesta de \'exito que no es JSON: error limpio con c\'odigo 2 (Python mostraba un traceback). JSON con UTF-8 inv\'alido se rechaza.
+\item \code{REPOS\_CREATE\_PAUSE} inv\'alido o negativo: error limpio.
+\item Texto de ayuda y de errores de uso distinto al de argparse (mismo c\'odigo de salida 2; \code{-h} solo en la ra\'iz). Se aceptan abreviaturas \'unicas de opciones largas como en argparse.
+\end{enumerate}
+
+\section{No portado}
+Nada funcional. Windows: la comprobaci\'on del modo 600 del archivo de token se omite (no hay modo POSIX); no se ha probado en Windows.
+\end{document}
