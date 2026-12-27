@@ -1,0 +1,32 @@
+\documentclass[10pt,a4paper]{article}
+\usepackage[T1]{fontenc}\usepackage[utf8]{inputenc}\usepackage[margin=1.8cm]{geometry}\usepackage{fvextra}
+\title{ReposTool: report of the split into src\_, doc\_ and test\_}\date{2026-12-25}
+\begin{document}\maketitle
+Historical record, in Spanish, as written that day: what was compared before and after, what passed, what was
+\textbf{not} tested and what was left to decide. Names and paths are those of that date and may have changed since.
+Lines about credentials and personal data were left out.
+\begin{Verbatim}[breaklines,breakanywhere,fontsize=\footnotesize]
+PRUEBA ReposTool (prefijo RT) - original: ~/code/minervarr/repos_tool (remoto minervarr/repos_tool)
+==============================================================
+src_ReposTool   (repos.py, .gitignore - 2 ficheros)
+doc_ReposTool   (LEEME.tex, repos.json, AGENTS.md, CLAUDE.md->AGENTS.md - 4 ficheros)
+test_ReposTool  (CMakeLists.txt, probar_repos.py, .gitignore - 3 ficheros)
+Original: 4 ficheros rastreados. OJO: en el original repos.json y repos.py estan MODIFICADOS sin commitear (git status ' M'); se copio la version del directorio de trabajo (la que usa el autor), no la de HEAD. Declarado.
+
+2. DECISIONES
+- repos.json: es el manifiesto de uso (dato). repos.py lo recibe como argumento (plan/apply MANIFIESTO) y solo usa el nombre "repos.json" como salida por defecto de `export`; NO lo necesita para arrancar -> NO va en src_; va en doc_ (LEEME.tex lo describe). El original no se toco ni se movio. Hay que ejecutar con la ruta: python3 ../src_ReposTool/repos.py plan repos.json. A confirmar.
+- probar_repos.py: unico cambio, HERE ahora sale de la variable REPOS_SRC_DIR (si no existe, la carpeta del script como antes), para encontrar repos.py en el hermano src_.
+- CMake test_: variable RT_SRC_DIR (defecto ../src_ReposTool; FATAL_ERROR si falta repos.py, probado con /nonexistent) y RT_DOC_DIR (solo aviso). El test fija REPOS_CREATE_PAUSE=0.
+
+3. TABLA DE PRUEBAS
+LINEA BASE (copia en _scratch/orig_ReposTool, REPOS_CREATE_PAUSE=0, 3 corridas): all passed las 3 (26 lineas "ok", 0 FAIL). NOTA: el encargo decia 27 checks; el script tiene 26 llamadas a check(); declarado.
+REPARTO: ctest 1 test "probar_repos" Passed x3 (contiene los mismos 26 checks, 26 "ok"). Sin diferencias.
+LEEME.tex (latexmk -lualatex en copia privada): original rc 0, 2 paginas; doc_ rc 0, 2 paginas.
+Sin intermitentes. No se probo contra GitHub real (el script no lo hace).
+
+4. CAMBIOS EN ORIGINAL/CONSUMIDORES
+- Quien ejecute repos.py con repos.json relativo debe estar en doc_ o pasar la ruta. El pausado de 20 s por creacion sigue por defecto en uso real.
+5. NO CLASIFICADO: scratch en ~/pkg_t30/split/_scratch/{orig_ReposTool,b_ReposTool*,bf_ReposTool,doc_run_Repos,base_repos_*.txt}.
+
+\end{Verbatim}
+\end{document}
